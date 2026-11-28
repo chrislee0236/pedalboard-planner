@@ -1,0 +1,88 @@
+<!doctype html>
+<html lang="ko">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#101310">
+  <title>BOARD / 페달보드 플래너</title>
+  <link rel="preconnect" href="https://raw.githubusercontent.com">
+  <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+  <header class="topbar">
+    <a class="brand" href="#" aria-label="Board 홈"><span class="brand-mark">B</span><span>BOARD<span class="brand-dot">/</span></span></a>
+    <div class="project-name"><span class="eyebrow">PEDALBOARD PLANNER</span><strong id="projectTitle" contenteditable="true" role="textbox" aria-label="보드 구성 이름" aria-multiline="false" spellcheck="false" title="클릭해 보드 구성 이름 편집">새로운 보드</strong></div>
+    <div class="top-actions">
+      <span class="sync-state" id="dataState"><i></i> 데이터 연결 중</span>
+      <button class="button button-quiet" id="exportImage" type="button" disabled>이미지 내보내기</button>
+      <button class="button button-quiet" id="openSaved">저장 목록 <span class="saved-count" id="savedCount">0</span></button>
+      <button class="button button-primary" id="saveBoard"><span class="save-icon">↧</span> 레이아웃 저장</button>
+    </div>
+  </header>
+
+  <main class="app-shell">
+    <section class="workspace">
+      <div class="workspace-toolbar">
+        <div class="board-select-wrap"><span class="eyebrow">BOARD</span><label class="board-search"><input id="boardSearch" type="search" placeholder="보드 브랜드 또는 이름 검색"><span>⌕</span></label><div class="board-search-results" id="boardSearchResults" hidden></div></div>
+        <div class="dimension-control"><span class="eyebrow">BOARD SIZE</span><label><input id="boardWidth" type="number" min="127" max="1524" step="0.1" value="609.6"><span data-unit-label>mm</span></label><b>×</b><label><input id="boardHeight" type="number" min="101.6" max="762" step="0.1" value="304.8"><span data-unit-label>mm</span></label></div>
+        <div class="gap-control"><span class="eyebrow">CONNECTOR CLEARANCE</span><label><input id="gapInput" type="number" min="0" max="76.2" step="0.1" value="6.35"><span data-unit-label>mm</span></label></div>
+        <label class="unit-control"><span class="eyebrow">UNITS</span><select id="unitSelect" aria-label="치수 단위"><option value="mm" selected>mm</option><option value="in">in</option></select></label>
+        <button class="button button-primary arrange-button" id="autoArrange"><span>✳</span> 자동 배치</button>
+      </div>
+
+      <nav class="workflow-bar" aria-label="보드 구성 단계">
+        <button class="workflow-step active" data-step="1"><span>01</span> 페달 선택</button><i></i>
+        <button class="workflow-step" data-step="2"><span>02</span> 보드 선택</button><i></i>
+        <button class="workflow-step" data-step="3"><span>03</span> 잭 위치 지정</button><i></i>
+        <button class="workflow-step" data-step="4"><span>04</span> 기준 페달 고정</button><i></i>
+        <button class="workflow-step" data-step="5"><span>05</span> 자동 배치</button>
+      </nav>
+
+      <nav class="edge-step-navigation" aria-label="이전 또는 다음 단계">
+        <button class="edge-step-button edge-step-previous" id="previousStep" type="button" disabled aria-label="이전 단계"><span class="edge-step-arrow" aria-hidden="true">←</span><small>이전 단계</small></button>
+        <button class="edge-step-button edge-step-next" id="nextStep" type="button" aria-label="다음 단계"><small id="nextStepLabel">다음 단계</small><span class="edge-step-arrow" aria-hidden="true">→</span></button>
+      </nav>
+
+      <section class="gear-selection-panel" id="gearPanel">
+        <div class="gear-panel-head"><div><span class="setup-kicker">STEP 01 / YOUR GEAR</span><h1 class="setup-title">사용할 페달을 모두 추가하세요</h1><p class="setup-description">페달을 검색해 추가한 뒤, 아래 목록에서 선택한 페달을 확인하세요.</p></div><button class="button button-quiet" id="customPedal">＋ 직접 입력</button></div>
+        <div class="gear-panel-content"><div class="gear-search-column"><label class="search-box"><span>⌕</span><input id="pedalSearch" type="search" placeholder="페달명 또는 브랜드 검색"><kbd>/</kbd></label><button class="favorite-filter" id="favoriteFilter" type="button" aria-pressed="false">★ 즐겨찾기만 보기</button><div class="search-results" id="searchResults"><div class="empty-search">데이터를 불러오고 있습니다…</div></div><div class="catalog-source"><span class="source-dot"></span> PedalPlayground 오픈 데이터<button class="text-button" id="refreshData">새로고침</button></div></div><div class="gear-list-column"><div class="list-divider"><span>보드에 추가됨</span><span id="pedalCount">0</span></div><div class="added-list" id="addedList"><div class="list-empty">검색하여 페달을 추가하세요.</div></div></div></div>
+        <div class="gear-panel-footer"><span>선택한 페달의 잭 위치는 다음 단계에서 모두 설정합니다.</span><button class="button button-primary" id="gearContinue">보드 선택으로 →</button></div>
+      </section>
+
+      <div class="canvas-viewport" id="canvasViewport">
+        <div class="setup-overview" id="setupOverview" hidden></div>
+        <div class="canvas-hint" id="canvasHint"><span class="hint-icon">↖</span> 위치를 정할 페달을 드래그하고 고정하세요 <span class="hint-divider">·</span> <kbd>R</kbd> 회전</div>
+        <div class="board-stage" id="boardStage">
+          <div class="overhang-guide" id="overhangGuide"><i></i><span>허용 돌출 영역</span></div>
+          <div class="dimension dimension-top" id="dimensionTop"><span id="widthLabel">24 in</span></div>
+          <div class="dimension dimension-side" id="dimensionSide"><span id="heightLabel">12 in</span></div>
+          <div class="board-surface" id="boardSurface" aria-label="페달보드 작업 영역">
+            <div class="board-grid"></div>
+            <div class="drop-empty" id="dropEmpty"><div class="drop-mark">＋</div><strong>보드가 비어 있어요</strong><span>페달을 선택하고<br>자동 배치를 실행하세요.</span></div>
+            <div id="pedalLayer"></div>
+          </div>
+        </div>
+        <div class="anchor-tray" id="anchorTray" hidden></div>
+        <div class="zoom-controls"><button id="zoomOut" aria-label="축소">−</button><span id="zoomLabel">100%</span><button id="zoomIn" aria-label="확대">＋</button><button id="fitBoard" title="보드 맞춤" aria-label="보드 맞춤">⤢</button></div>
+        <aside class="inspector" id="inspector"><div class="inspector-empty"><div class="inspector-orbit">◎</div><strong>페달을 선택하세요</strong><span>크기, 위치, 커넥터 여유를<br>여기서 조정할 수 있어요.</span></div></aside>
+      </div>
+      <footer class="workspace-footer"><div><span class="status-led"></span><span id="layoutStatus">배치 준비 완료</span></div><div><span id="usedArea">사용 면적 0%</span><span class="footer-sep">/</span><span id="placedCount">0개 페달</span></div></footer>
+    </section>
+  </main>
+
+  <div class="toast" id="toast" role="status" aria-live="polite"></div>
+  <dialog id="pedalDialog" class="modal">
+    <form method="dialog" id="pedalForm">
+      <div class="modal-head"><div><span class="eyebrow">CUSTOM GEAR</span><h2>페달 직접 입력</h2></div><button class="icon-button" type="button" data-close-custom aria-label="입력 창 닫기">×</button></div>
+      <div class="form-grid"><label class="full">브랜드 / 페달명<input name="name" required placeholder="예: Example / Analog Drive"></label><label>너비 (<span data-unit-label>mm</span>)<input name="width" type="number" min="12.7" step="0.1" required value="76.2"></label><label>높이 (<span data-unit-label>mm</span>)<input name="height" type="number" min="12.7" step="0.1" required value="101.6"></label></div>
+      <p class="modal-note">치수는 잭 돌출부를 포함한 외곽 크기로 입력해 주세요.</p>
+      <div class="modal-actions"><button class="button button-quiet" type="button" data-close-custom>돌아가기</button><button class="button button-primary" type="button" id="addCustomButton">보드에 추가</button></div>
+    </form>
+  </dialog>
+  <dialog id="savedDialog" class="modal saved-modal">
+    <div class="modal-head"><div><span class="eyebrow">LOCAL LIBRARY</span><h2>저장한 보드</h2></div><button class="icon-button" id="closeSaved" aria-label="닫기">×</button></div>
+    <div id="savedList" class="saved-list"></div>
+  </dialog>
+  <script src="app.js"></script>
+</body>
+</html>
